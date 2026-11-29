@@ -22,6 +22,8 @@ resource "azurerm_private_dns_zone_virtual_network_link" "keyvault" {
   private_dns_zone_name = azurerm_private_dns_zone.keyvault[0].name
   virtual_network_id    = azurerm_virtual_network.zt.id
   registration_enabled  = false
+
+  tags = local.tags
 }
 
 resource "azurerm_private_endpoint" "keyvault" {

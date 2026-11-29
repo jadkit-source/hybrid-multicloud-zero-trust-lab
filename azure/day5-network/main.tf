@@ -17,7 +17,11 @@ terraform {
 }
 
 provider "azurerm" {
-  features {}
+  features {
+    storage {
+      data_plane_available = false
+    }
+  }
   subscription_id = "a96be5d9-d081-44e3-9f17-7e577d13b35e"
 }
 
@@ -93,6 +97,34 @@ resource "azurerm_network_security_group" "workload" {
   }
 
 
+
+  dynamic "security_rule" {
+    for_each = var.deploy_private_link ? [1] : []
+
+    content {
+      name                       = "Allow-KeyVault-HTTPS"
+      priority                   = 250
+      direction                  = "Outbound"
+      access                     = "Allow"
+      protocol                   = "Tcp"
+      source_port_range          = "*"
+      destination_port_range     = "443"
+      source_address_prefix      = "10.50.1.0/24"
+      destination_address_prefix = "${azurerm_private_endpoint.keyvault[0].private_service_connection[0].private_ip_address}/32"
+    }
+  }
+
+  security_rule {
+    name                       = "Allow-Storage-HTTPS"
+    priority                   = 260
+    direction                  = "Outbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "443"
+    source_address_prefix      = "10.50.1.0/24"
+    destination_address_prefix = "${azurerm_private_endpoint.storage_blob.private_service_connection[0].private_ip_address}/32"
+  }
   security_rule {
     name                       = "Deny-PrivateEndpoint-Outbound"
     priority                   = 300

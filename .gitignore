@@ -29,3 +29,22 @@ Thumbs.db
 
 # Allow secretless architecture documentation
 !architecture/ADR-007-secretless-soar.md
+
+# Terraform execution artifacts
+*.tfplan
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.terraform/
+crash.log
+crash.*.log
+
+# Allow architecture decision records
+!/architecture/ADR-*.md
+
+# Local Day 10 validation scripts
+/azure/day5-network/seed-test-data.sh
+/azure/day5-network/test-final-data-access.sh
+/azure/day5-network/test-managed-identity.sh
+/azure/day5-network/test-workload-rbac.sh
